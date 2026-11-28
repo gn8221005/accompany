@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.accompany.business.region.mapper.RegionMapper">
+
+    <resultMap id="RegionResult" type="com.accompany.business.region.domain.entity.Region">
+        <id property="id" column="id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="regionName" column="region_name"/>
+        <result property="regionCode" column="region_code"/>
+        <result property="regionLevel" column="region_level"/>
+        <result property="sortNum" column="sort_num"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <resultMap id="RegionCityResult" type="com.accompany.business.region.domain.vo.RegionCityVO">
+        <id property="id" column="id"/>
+        <result property="name" column="region_name"/>
+        <result property="provinceId" column="parent_id"/>
+        <result property="provinceName" column="province_name"/>
+        <result property="deptId" column="dept_id"/>
+    </resultMap>
+
+    <select id="selectRegionList" resultMap="RegionResult">
+        select r.id, r.parent_id, r.region_name, r.region_code, r.region_level,
+               r.sort_num, r.dept_id, r.create_time, r.update_time, r.deleted
+        from region r
+        where r.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (r.region_name like concat('%', #{keyword}, '%')
+                 or r.region_code like concat('%', #{keyword}, '%'))
+        </if>
+        ${params.dataScope}
+        order by r.sort_num, r.id
+    </select>
+
+    <select id="selectCityOptions" resultMap="RegionCityResult">
+        select r.id, r.region_name, r.parent_id, p.region_name as province_name, r.dept_id
+        from region r
+        left join region p on p.id = r.parent_id
+        where r.region_level = 2
+          and r.deleted = 0
+        ${params.dataScope}
+        order by r.parent_id, r.id
+    </select>
+</mapper>

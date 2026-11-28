@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.accompany.business.hospital.mapper.HospitalMapper">
+
+    <resultMap id="HospitalResult" type="com.accompany.business.hospital.domain.entity.Hospital">
+        <id property="id" column="id"/>
+        <result property="avatar" column="avatar"/>
+        <result property="name" column="name"/>
+        <result property="level" column="level"/>
+        <result property="type" column="type"/>
+        <result property="introduction" column="introduction"/>
+        <result property="address" column="address"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+        <result property="cityId" column="city_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <select id="selectHospitalPage" resultMap="HospitalResult">
+        select h.id, h.avatar, h.name, h.level, h.type, h.introduction, h.address,
+               h.longitude, h.latitude, h.city_id, h.dept_id, h.create_time, h.update_time, h.deleted
+        from hospital h
+        where h.deleted = 0
+        <if test="query.name != null and query.name != ''">
+            and h.name like concat('%', #{query.name}, '%')
+        </if>
+        <if test="query.cityId != null">
+            and h.city_id = #{query.cityId}
+        </if>
+        <if test="query.level != null">
+            and h.level = #{query.level}
+        </if>
+        <if test="query.type != null">
+            and h.type = #{query.type}
+        </if>
+        <if test="query.beginTime != null">
+            and h.create_time &gt;= #{query.beginTime}
+        </if>
+        <if test="query.endTime != null">
+            and h.create_time &lt; date_add(#{query.endTime}, interval 1 day)
+        </if>
+        ${query.params.dataScope}
+        order by h.create_time desc, h.id desc
+    </select>
+</mapper>

@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.dromara.x.file.storage.core.FileInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,7 +18,9 @@ import com.accompany.common.core.domain.AjaxResult;
 import com.accompany.common.utils.StringUtils;
 import com.accompany.common.utils.file.FileUploadUtils;
 import com.accompany.common.utils.file.FileUtils;
-import com.accompany.framework.config.ServerConfig;
+import com.accompany.common.utils.file.MimeTypeUtils;
+import com.accompany.web.service.FileStorageUploadService;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 通用请求处理
@@ -27,12 +29,12 @@ import com.accompany.framework.config.ServerConfig;
  */
 @RestController
 @RequestMapping("/common")
+@RequiredArgsConstructor
 public class CommonController
 {
     private static final Logger log = LoggerFactory.getLogger(CommonController.class);
 
-    @Autowired
-    private ServerConfig serverConfig;
+    private final FileStorageUploadService fileStorageUploadService;
 
     private static final String FILE_DELIMETER = ",";
 
@@ -69,22 +71,19 @@ public class CommonController
     }
 
     /**
-     * 通用上传请求（单个）
+     * 通用上传请求（单个），文件上传到七牛 Kodo
      */
     @PostMapping("/upload")
     public AjaxResult uploadFile(MultipartFile file) throws Exception
     {
         try
         {
-            // 上传文件路径
-            String filePath = AccompanyConfig.getUploadPath();
-            // 上传并返回新文件名称
-            String fileName = FileUploadUtils.upload(filePath, file);
-            String url = serverConfig.getUrl() + fileName;
+            FileUploadUtils.assertAllowed(file, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
+            FileInfo fileInfo = fileStorageUploadService.upload(file);
             AjaxResult ajax = AjaxResult.success();
-            ajax.put("url", url);
-            ajax.put("fileName", fileName);
-            ajax.put("newFileName", FileUtils.getName(fileName));
+            ajax.put("url", fileInfo.getUrl());
+            ajax.put("fileName", fileInfo.getUrl());
+            ajax.put("newFileName", fileInfo.getFilename());
             ajax.put("originalFilename", file.getOriginalFilename());
             return ajax;
         }
@@ -95,27 +94,24 @@ public class CommonController
     }
 
     /**
-     * 通用上传请求（多个）
+     * 通用上传请求（多个），文件上传到七牛 Kodo
      */
     @PostMapping("/uploads")
     public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception
     {
         try
         {
-            // 上传文件路径
-            String filePath = AccompanyConfig.getUploadPath();
-            List<String> urls = new ArrayList<String>();
-            List<String> fileNames = new ArrayList<String>();
-            List<String> newFileNames = new ArrayList<String>();
-            List<String> originalFilenames = new ArrayList<String>();
+            List<String> urls = new ArrayList<>();
+            List<String> fileNames = new ArrayList<>();
+            List<String> newFileNames = new ArrayList<>();
+            List<String> originalFilenames = new ArrayList<>();
             for (MultipartFile file : files)
             {
-                // 上传并返回新文件名称
-                String fileName = FileUploadUtils.upload(filePath, file);
-                String url = serverConfig.getUrl() + fileName;
-                urls.add(url);
-                fileNames.add(fileName);
-                newFileNames.add(FileUtils.getName(fileName));
+                FileUploadUtils.assertAllowed(file, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
+                FileInfo fileInfo = fileStorageUploadService.upload(file);
+                urls.add(fileInfo.getUrl());
+                fileNames.add(fileInfo.getUrl());
+                newFileNames.add(fileInfo.getFilename());
                 originalFilenames.add(file.getOriginalFilename());
             }
             AjaxResult ajax = AjaxResult.success();

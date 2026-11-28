@@ -59,6 +59,18 @@
             <groupId>com.accompany</groupId>
             <artifactId>accompany-attendant</artifactId>
         </dependency>
+
+        <!-- X File Storage：文件上传统一走七牛 Kodo -->
+        <dependency>
+            <groupId>org.dromara.x-file-storage</groupId>
+            <artifactId>x-file-storage-spring</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.qiniu</groupId>
+            <artifactId>qiniu-java-sdk</artifactId>
+            <version>7.19.0</version>
+        </dependency>
         
     </dependencies>
 

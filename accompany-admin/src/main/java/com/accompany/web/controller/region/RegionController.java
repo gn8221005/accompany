@@ -1,8 +1,8 @@
 package com.accompany.web.controller.region;
 
 import com.accompany.business.region.domain.dto.RegionDTO;
+import com.accompany.business.region.domain.dto.RegionQuery;
 import com.accompany.business.region.domain.dto.RegionSortDTO;
-import com.accompany.business.region.domain.vo.RegionVO;
 import com.accompany.business.region.service.RegionService;
 import com.accompany.common.annotation.Log;
 import com.accompany.common.core.controller.BaseController;
@@ -10,15 +10,16 @@ import com.accompany.common.core.domain.AjaxResult;
 import com.accompany.common.core.domain.TreeSelect;
 import com.accompany.common.core.domain.entity.SysDept;
 import com.accompany.common.enums.BusinessType;
-import com.accompany.common.exception.ServiceException;
-import com.accompany.common.utils.SecurityUtils;
 import com.accompany.system.service.ISysDeptService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +36,8 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author accompany
  */
+@Slf4j
+@Tag(name = "地区管理", description = "地区管理接口")
 @RestController("adminRegionController")
 @RequestMapping("/region")
 @RequiredArgsConstructor
@@ -44,99 +47,71 @@ public class RegionController extends BaseController {
 
     private final ISysDeptService deptService;
 
-    @PreAuthorize("@ss.hasPermi('region:list')")
+    @Operation(summary = "查询地区树")
     @GetMapping("/tree")
     public AjaxResult tree() {
-        return success(regionService.tree(accessibleDeptIds()));
+        log.info("查询地区树");
+        return success(regionService.tree(new RegionQuery()));
     }
 
-    @PreAuthorize("@ss.hasPermi('region:list')")
+    @Operation(summary = "查询地区列表")
     @GetMapping("/list")
-    public AjaxResult list(@RequestParam(required = false) String keyword) {
-        return success(regionService.list(keyword, accessibleDeptIds()));
+    public AjaxResult list(@Parameter(description = "地区名称或代码") @RequestParam(required = false) String keyword) {
+        log.info("查询地区列表，keyword：{}", keyword);
+        RegionQuery query = new RegionQuery();
+        query.setKeyword(keyword);
+        return success(regionService.list(query));
     }
 
-    @PreAuthorize("@ss.hasPermi('region:query')")
+    @Operation(summary = "查询地区详情")
     @GetMapping("/{id}")
-    public AjaxResult getInfo(@PathVariable Long id) {
-        return success(checkRegionScope(id));
+    public AjaxResult getInfo(@Parameter(description = "地区ID") @PathVariable Long id) {
+        log.info("查询地区详情，id：{}", id);
+        return success(regionService.get(id));
     }
 
-    @PreAuthorize("@ss.hasPermi('region:add')")
+    @Operation(summary = "新增地区")
     @Log(title = "地区管理", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody RegionDTO dto) {
-        if (dto.getParentId() != 0L) {
-            checkRegionScope(dto.getParentId());
-        }
-        validateDept(dto.getDeptId());
+        log.info("新增地区，入参：{}", dto);
         regionService.insert(dto);
         return success();
     }
 
-    @PreAuthorize("@ss.hasPermi('region:edit')")
+    @Operation(summary = "修改地区")
     @Log(title = "地区管理", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}")
-    public AjaxResult edit(@PathVariable Long id, @Validated @RequestBody RegionDTO dto) {
-        checkRegionScope(id);
-        if (dto.getParentId() != 0L) {
-            checkRegionScope(dto.getParentId());
-        }
-        validateDept(dto.getDeptId());
+    public AjaxResult edit(@Parameter(description = "地区ID") @PathVariable Long id,
+                           @Validated @RequestBody RegionDTO dto) {
+        log.info("修改地区，id：{}，入参：{}", id, dto);
         regionService.update(id, dto);
         return success();
     }
 
-    @PreAuthorize("@ss.hasPermi('region:edit')")
+    @Operation(summary = "保存地区排序")
     @Log(title = "保存地区排序", businessType = BusinessType.UPDATE)
     @PutMapping("/sort")
     public AjaxResult updateSort(@Validated @RequestBody RegionSortDTO dto) {
-        dto.getItems().forEach(item -> checkRegionScope(item.getId()));
+        log.info("保存地区排序，入参：{}", dto);
         regionService.updateSort(dto);
         return success();
     }
 
-    @PreAuthorize("@ss.hasPermi('region:remove')")
+    @Operation(summary = "删除地区")
     @Log(title = "地区管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
-    public AjaxResult remove(@PathVariable Long id) {
-        checkRegionScope(id);
+    public AjaxResult remove(@Parameter(description = "地区ID") @PathVariable Long id) {
+        log.info("删除地区，id：{}", id);
         regionService.remove(id);
         return success();
     }
 
-    @PreAuthorize("@ss.hasAnyPermi('region:add,region:edit')")
+    @Operation(summary = "查询地区归属部门树")
     @GetMapping("/dept-tree")
     public AjaxResult deptTree() {
+        log.info("查询地区归属部门树");
         return success(stringDeptIds(deptService.selectDeptTreeList(new SysDept())));
-    }
-
-    private List<Long> accessibleDeptIds() {
-        if (SecurityUtils.isAdmin(SecurityUtils.getUserId())) {
-            return null;
-        }
-        return deptService.selectDeptList(new SysDept()).stream()
-                .map(SysDept::getDeptId)
-                .toList();
-    }
-
-    private void validateDept(Long deptId) {
-        deptService.checkDeptDataScope(deptId);
-        SysDept dept = deptService.selectDeptById(deptId);
-        if (dept == null || "2".equals(dept.getDelFlag())) {
-            throw new ServiceException("归属部门不存在或已被删除");
-        }
-    }
-
-    private RegionVO checkRegionScope(Long id) {
-        RegionVO region = regionService.get(id);
-        if (region == null) {
-            throw new ServiceException("地区不存在或已被删除");
-        }
-        if (region.getDeptId() != null) {
-            deptService.checkDeptDataScope(region.getDeptId());
-        }
-        return region;
     }
 
     private List<Map<String, Object>> stringDeptIds(List<TreeSelect> tree) {

@@ -25,6 +25,8 @@ import com.accompany.common.utils.file.FileUtils;
 import com.accompany.common.utils.file.MimeTypeUtils;
 import com.accompany.framework.web.service.TokenService;
 import com.accompany.system.service.ISysUserService;
+import com.accompany.web.service.FileStorageUploadService;
+import org.dromara.x.file.storage.core.FileInfo;
 
 /**
  * 个人信息 业务处理
@@ -40,6 +42,9 @@ public class SysProfileController extends BaseController
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private FileStorageUploadService fileStorageUploadService;
 
     /**
      * 个人信息
@@ -125,12 +130,15 @@ public class SysProfileController extends BaseController
     {
         if (!file.isEmpty())
         {
+            FileUploadUtils.assertAllowed(file, MimeTypeUtils.IMAGE_EXTENSION);
             LoginUser loginUser = getLoginUser();
-            String avatar = FileUploadUtils.upload(AccompanyConfig.getAvatarPath(), file, MimeTypeUtils.IMAGE_EXTENSION, true);
+            FileInfo fileInfo = fileStorageUploadService.upload(file);
+            String avatar = fileInfo.getUrl();
             if (userService.updateUserAvatar(loginUser.getUserId(), avatar))
             {
                 String oldAvatar = loginUser.getUser().getAvatar();
-                if (StringUtils.isNotEmpty(oldAvatar))
+                if (StringUtils.isNotEmpty(oldAvatar)
+                        && !StringUtils.startsWithAny(oldAvatar, "http://", "https://"))
                 {
                     FileUtils.deleteFile(AccompanyConfig.getProfile() + FileUtils.stripPrefix(oldAvatar));
                 }

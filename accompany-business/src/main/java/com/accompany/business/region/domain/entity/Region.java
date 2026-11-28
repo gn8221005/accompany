@@ -41,4 +41,6 @@ public class Region implements Serializable {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    private Integer deleted;
 }

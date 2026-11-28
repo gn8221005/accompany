@@ -137,6 +137,19 @@ knife4j:
   setting:
     language: zh_cn
 
+# X File Storage / 七牛 Kodo
+# 直接在此处填写 Kodo 配置；未替换占位值时上传会返回明确错误
+dromara:
+  x-file-storage:
+    default-platform: qiniu-kodo
+    qiniu-kodo:
+      - platform: qiniu-kodo
+        enable-storage: true
+        access-key: 请替换为七牛AccessKey
+        secret-key: 请替换为七牛SecretKey
+        bucket-name: 请替换为Kodo空间名
+        domain: https://请替换为Kodo域名/
+
 
 # 防盗链配置
 referer:

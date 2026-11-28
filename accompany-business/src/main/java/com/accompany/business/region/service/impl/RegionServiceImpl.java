@@ -1,24 +1,24 @@
 package com.accompany.business.region.service.impl;
 
+import com.accompany.business.region.domain.dto.RegionCityQuery;
 import com.accompany.business.region.domain.dto.RegionDTO;
+import com.accompany.business.region.domain.dto.RegionQuery;
 import com.accompany.business.region.domain.dto.RegionSortDTO;
 import com.accompany.business.region.domain.entity.Region;
+import com.accompany.business.region.domain.vo.RegionCityVO;
 import com.accompany.business.region.domain.vo.RegionOptionVO;
 import com.accompany.business.region.domain.vo.RegionVO;
 import com.accompany.business.region.mapper.RegionMapper;
 import com.accompany.business.region.service.RegionService;
+import com.accompany.common.annotation.DataScope;
 import com.accompany.common.exception.ServiceException;
-import com.accompany.common.utils.StringUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,28 +37,20 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region>
     /** 端侧选择树只返回省、市两级；保存仍支持区县级。 */
     private static final int OPTION_MAX_LEVEL = 2;
 
+    private final RegionMapper regionMapper;
+
     @Override
-    public List<RegionVO> list(String keyword, Collection<Long> deptIds) {
-        if (deptIds != null && deptIds.isEmpty()) {
-            return List.of();
-        }
-        return lambdaQuery()
-                .in(deptIds != null, Region::getDeptId, deptIds)
-                .and(StringUtils.isNotBlank(keyword), q -> q
-                        .like(Region::getRegionName, keyword)
-                        .or()
-                        .like(Region::getRegionCode, keyword))
-                .orderByAsc(Region::getSortNum)
-                .orderByAsc(Region::getId)
-                .list()
-                .stream()
+    @DataScope(deptAlias = "r")
+    public List<RegionVO> list(RegionQuery query) {
+        return regionMapper.selectRegionList(query).stream()
                 .map(RegionVO::from)
                 .toList();
     }
 
     @Override
-    public List<RegionVO> tree(Collection<Long> deptIds) {
-        List<RegionVO> rows = list(null, deptIds);
+    @DataScope(deptAlias = "r")
+    public List<RegionVO> tree(RegionQuery query) {
+        List<RegionVO> rows = list(query);
         Map<Long, RegionVO> nodes = rows.stream()
                 .collect(Collectors.toMap(RegionVO::getId, vo -> vo, (a, b) -> a, LinkedHashMap::new));
         List<RegionVO> roots = new ArrayList<>();
@@ -74,13 +66,18 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region>
     }
 
     @Override
+    @DataScope(deptAlias = "r")
+    public List<RegionCityVO> cityOptions(RegionCityQuery query) {
+        return regionMapper.selectCityOptions(query);
+    }
+
+    @Override
     public RegionVO get(Long id) {
         Region region = getById(id);
         return region == null ? null : RegionVO.from(region);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void insert(RegionDTO dto) {
         long id = parseCode(dto.getRegionCode());
         if (getById(id) != null
@@ -98,14 +95,12 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region>
                 .setDeptId(dto.getDeptId())
                 .setSortNum(dto.getSortNum())
                 .setCreateTime(LocalDateTime.now())
-                .setUpdateTime(LocalDateTime.now());
-        if (!save(region)) {
-            throw new ServiceException("新增地区失败");
-        }
+                .setUpdateTime(LocalDateTime.now())
+                .setDeleted(0);
+        save(region);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void update(Long id, RegionDTO dto) {
         Region old = getById(id);
         if (old == null) {
@@ -119,50 +114,48 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region>
         }
         validateParent(dto.getRegionLevel(), dto.getParentId());
 
-        if (!lambdaUpdate()
+        lambdaUpdate()
                 .eq(Region::getId, id)
                 .set(Region::getParentId, dto.getParentId())
                 .set(Region::getRegionName, dto.getRegionName().trim())
                 .set(Region::getDeptId, dto.getDeptId())
                 .set(Region::getSortNum, dto.getSortNum())
                 .set(Region::getUpdateTime, LocalDateTime.now())
-                .update()) {
-            throw new ServiceException("修改地区失败");
-        }
+                .update();
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
-        if (getById(id) == null) {
-            throw new ServiceException("地区不存在或已被删除");
-        }
         if (lambdaQuery().eq(Region::getParentId, id).count() > 0) {
             throw new ServiceException("该地区存在下级，请先删除下级地区");
         }
-        if (!removeById(id)) {
-            throw new ServiceException("删除地区失败");
-        }
+        removeById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSort(RegionSortDTO dto) {
-        Set<Long> ids = new HashSet<>();
-        for (RegionSortDTO.Item item : dto.getItems()) {
-            if (!ids.add(item.getId()) || getById(item.getId()) == null) {
-                throw new ServiceException("排序数据无效");
-            }
+        List<Long> ids = dto.getItems().stream()
+                .map(RegionSortDTO.Item::getId)
+                .toList();
+        if (ids.size() != ids.stream().distinct().count()) {
+            throw new ServiceException("排序数据无效");
         }
-        for (RegionSortDTO.Item item : dto.getItems()) {
-            if (!lambdaUpdate()
-                    .eq(Region::getId, item.getId())
-                    .set(Region::getSortNum, item.getSortNum())
-                    .set(Region::getUpdateTime, LocalDateTime.now())
-                    .update()) {
-                throw new ServiceException("保存排序失败");
-            }
+        long count = lambdaQuery()
+                .in(Region::getId, ids)
+                .count();
+        if (count != ids.size()) {
+            throw new ServiceException("排序数据无效");
         }
+
+        LocalDateTime now = LocalDateTime.now();
+        List<Region> updates = dto.getItems().stream()
+                .map(item -> new Region()
+                        .setId(item.getId())
+                        .setSortNum(item.getSortNum())
+                        .setUpdateTime(now))
+                .toList();
+        updateBatchById(updates);
     }
 
     @Override
