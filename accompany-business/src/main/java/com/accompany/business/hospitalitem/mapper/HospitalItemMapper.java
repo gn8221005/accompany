@@ -1,12 +1,10 @@
-package com.accompany.business.mapper;
+package com.accompany.business.hospitalitem.mapper;
 
-import com.accompany.business.domain.entity.HospitalItem;
+import com.accompany.business.hospitalitem.domain.entity.HospitalItem;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
- * <p>
- * 医院-项目 Mapper 接口
- * </p>
+ * 医院-服务项目关联 Mapper 接口
  *
  * @author gn
  * @since 2026-08-16
