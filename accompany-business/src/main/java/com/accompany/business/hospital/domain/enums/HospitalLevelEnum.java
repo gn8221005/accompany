@@ -1,10 +1,10 @@
 package com.accompany.business.hospital.domain.enums;
 
+import com.accompany.common.enums.CodeEnum;
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.util.Arrays;
 import lombok.Getter;
 
 /**
@@ -14,7 +14,7 @@ import lombok.Getter;
  */
 @Getter
 @Schema(description = "医院等级")
-public enum HospitalLevelEnum {
+public enum HospitalLevelEnum implements CodeEnum {
 
     THREE_A(0, "三甲"),
     THREE_B(1, "三乙"),
@@ -46,12 +46,6 @@ public enum HospitalLevelEnum {
      */
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static HospitalLevelEnum fromCode(Integer code) {
-        if (code == null) {
-            return null;
-        }
-        return Arrays.stream(values())
-                .filter(item -> item.code.equals(code))
-                .findFirst()
-                .orElse(null);
+        return CodeEnum.fromCode(HospitalLevelEnum.class, code);
     }
 }
