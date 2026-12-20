@@ -1,21 +1,18 @@
-package com.accompany.business.domain.entity;
+package com.accompany.business.accountinfo.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * <p>
- * 账户信息表
- * </p>
+ * 陪诊师账户
  *
- * @author gn
- * @since 2026-08-16
+ * @author accompany
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -24,17 +21,25 @@ import lombok.experimental.Accessors;
 public class AccountInfo implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    private Long accompanyingMedicalAttendantId;
-    private Integer incomeTotal;
-    private Integer withdrawableBalance;
-    private Integer withdrawFee;
-    private Integer withdrawnBalance;
-    private String wxAccount;
+
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
+    private Long accompanyingMedicalAttendantId;
+
+    private Integer incomeTotal;
+
+    private Integer withdrawableBalance;
+
+    private Integer withdrawFee;
+
+    private Integer withdrawnBalance;
+
+    private String wxAccount;
+
     private LocalDateTime createTime;
-    private Integer deleted;
+
     private LocalDateTime updateTime;
 
-
+    private Integer deleted;
 }

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.accompany.business.attendantapply.mapper.ApplyAccompanyingMedicalAttendantMapper">
+
+    <resultMap id="ApplicationResult"
+               type="com.accompany.business.attendantapply.domain.entity.ApplyAccompanyingMedicalAttendant">
+        <id property="id" column="id"/>
+        <result property="accompanyingMedicalAttendantId" column="accompanying_medical_attendant_id"/>
+        <result property="avatar" column="avatar"/>
+        <result property="sex" column="sex"/>
+        <result property="age" column="age"/>
+        <result property="phone" column="phone"/>
+        <result property="realName" column="real_name"/>
+        <result property="idCard" column="id_card"/>
+        <result property="frontImage" column="front_image"/>
+        <result property="backImage" column="back_image"/>
+        <result property="status" column="status"/>
+        <result property="serviceCityId" column="service_city_id"/>
+        <result property="homeCityId" column="home_city_id"/>
+        <result property="homeDistrictId" column="home_district_id"/>
+        <result property="homeAddress" column="home_address"/>
+        <result property="homeLongitude" column="home_longitude"/>
+        <result property="homeLatitude" column="home_latitude"/>
+        <result property="familiarHospitalId" column="familiar_hospital_id"/>
+        <result property="familiarDepartmentId" column="familiar_department_id"/>
+        <result property="experienceDesc" column="experience_desc"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="checkOpinion" column="check_opinion"/>
+        <result property="checkUser" column="check_user"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <select id="selectApplicationPage" resultMap="ApplicationResult">
+        select ap.id, ap.accompanying_medical_attendant_id, ap.avatar, ap.sex, ap.age,
+               ap.phone, ap.real_name, ap.id_card, ap.front_image, ap.back_image,
+               ap.status, ap.service_city_id, ap.home_city_id, ap.home_district_id,
+               ap.home_address, ap.home_longitude, ap.home_latitude,
+               ap.familiar_hospital_id, ap.familiar_department_id,
+               ap.experience_desc, ap.dept_id, ap.check_opinion, ap.check_user, ap.check_time,
+               ap.create_time, ap.update_time, ap.deleted
+        from apply_accompanying_medical_attendant ap
+        where ap.deleted = 0
+        <if test="query.realName != null and query.realName != ''">
+            and ap.real_name like concat('%', #{query.realName}, '%')
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and ap.status in
+            <foreach collection="query.statusList" item="status" open="(" separator="," close=")">
+                #{status.code}
+            </foreach>
+        </if>
+        <if test="query.beginTime != null">
+            and ap.create_time &gt;= #{query.beginTime}
+        </if>
+        <if test="query.endTime != null">
+            and ap.create_time &lt; date_add(#{query.endTime}, interval 1 day)
+        </if>
+        ${query.params.dataScope}
+        order by ap.create_time desc, ap.id desc
+    </select>
+
+    <select id="selectApplicationById" resultMap="ApplicationResult">
+        select ap.id, ap.accompanying_medical_attendant_id, ap.avatar, ap.sex, ap.age,
+               ap.phone, ap.real_name, ap.id_card, ap.front_image, ap.back_image,
+               ap.status, ap.service_city_id, ap.home_city_id, ap.home_district_id,
+               ap.home_address, ap.home_longitude, ap.home_latitude,
+               ap.familiar_hospital_id, ap.familiar_department_id,
+               ap.experience_desc, ap.dept_id, ap.check_opinion, ap.check_user, ap.check_time,
+               ap.create_time, ap.update_time, ap.deleted
+        from apply_accompanying_medical_attendant ap
+        where ap.id = #{query.id}
+          and ap.deleted = 0
+        ${query.params.dataScope}
+    </select>
+</mapper>
