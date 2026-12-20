@@ -25,4 +25,9 @@ public interface HospitalService {
     void update(Long id, HospitalDTO dto);
 
     void remove(Long id);
+
+    /**
+     * 统计医院数量
+     */
+    long count();
 }

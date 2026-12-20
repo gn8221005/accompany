@@ -97,6 +97,11 @@ public class HospitalServiceImpl extends ServiceImpl<HospitalMapper, Hospital>
         removeById(id);
     }
 
+    @Override
+    public long count() {
+        return lambdaQuery().count();
+    }
+
     private RegionVO getCity(Long cityId) {
         RegionVO city = regionService.get(cityId);
         if (city == null) {
