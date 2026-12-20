@@ -30,6 +30,7 @@ public class AccompanyFamiliarHospital implements Serializable {
     private Long id;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
+    private Integer deleted;
 
 
 }
