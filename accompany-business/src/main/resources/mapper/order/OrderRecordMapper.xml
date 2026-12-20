@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.accompany.business.order.mapper.OrderRecordMapper">
+
+    <resultMap id="OrderRecordResult" type="com.accompany.business.order.domain.entity.OrderRecord">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="appointmentId" column="appointment_id"/>
+        <result property="hospitalId" column="hospital_id"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="productPrice" column="product_price"/>
+        <result property="productQuantity" column="product_quantity"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="payStatus" column="pay_status"/>
+        <result property="payExpireTime" column="pay_expire_time"/>
+        <result property="payTime" column="pay_time"/>
+        <result property="refundStatus" column="refund_status"/>
+        <result property="refundTime" column="refund_time"/>
+        <result property="remark" column="remark"/>
+        <result property="openId" column="open_id"/>
+        <result property="transactionId" column="transaction_id"/>
+        <result property="refundNo" column="refund_no"/>
+        <result property="refundAmount" column="refund_amount"/>
+        <result property="refundId" column="refund_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+        <result property="expectedIncome" column="expected_income"/>
+        <result property="takeStatus" column="take_status"/>
+    </resultMap>
+
+    <select id="selectOrderPage" resultMap="OrderRecordResult">
+        select o.id, o.order_no, o.user_id, o.appointment_id, o.hospital_id,
+               o.order_status, o.total_amount, o.create_time, o.update_time,
+               o.expected_income, o.pay_status, o.refund_status, o.dept_id
+        from order_record o
+        where o.deleted = 0
+        <if test="query.userId != null">
+            and o.user_id = #{query.userId}
+        </if>
+        <if test="query.orderNo != null and query.orderNo != ''">
+            and o.order_no like concat('%', #{query.orderNo}, '%')
+        </if>
+        <if test="query.orderStatusList != null and query.orderStatusList.size() > 0">
+            and o.order_status in
+            <foreach collection="query.orderStatusList" item="status" open="(" separator="," close=")">
+                #{status.code}
+            </foreach>
+        </if>
+        <if test="appointmentIds != null and appointmentIds.size() > 0">
+            and o.appointment_id in
+            <foreach collection="appointmentIds" item="appointmentId" open="(" separator="," close=")">
+                #{appointmentId}
+            </foreach>
+        </if>
+        <if test="query.beginTime != null">
+            and o.update_time &gt;= #{query.beginTime}
+        </if>
+        <if test="query.endTime != null">
+            and o.update_time &lt; date_add(#{query.endTime}, interval 1 day)
+        </if>
+        ${query.params.dataScope}
+        order by o.update_time desc, o.id desc
+    </select>
+
+    <select id="selectOrderById" resultMap="OrderRecordResult">
+        select o.id, o.order_no, o.user_id, o.appointment_id, o.hospital_id,
+               o.order_status, o.product_price, o.product_quantity, o.total_amount,
+               o.pay_amount, o.pay_status, o.pay_time, o.refund_status, o.refund_time,
+               o.refund_amount, o.remark, o.expected_income, o.dept_id,
+               o.create_time, o.update_time, o.deleted
+        from order_record o
+        where o.id = #{query.id}
+          and o.deleted = 0
+        ${query.params.dataScope}
+    </select>
+</mapper>

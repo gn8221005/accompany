@@ -1,21 +1,22 @@
-package com.accompany.business.domain.entity;
+package com.accompany.business.order.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.accompany.business.order.domain.enums.OrderStatusEnum;
+import com.accompany.business.order.domain.enums.OrderTakeStatusEnum;
+import com.accompany.business.order.domain.enums.PayStatusEnum;
+import com.accompany.business.order.domain.enums.RefundStatusEnum;
 import com.baomidou.mybatisplus.annotation.IdType;
-import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * <p>
- * 订单表
- * </p>
+ * 订单
  *
- * @author gn
- * @since 2026-08-16
+ * @author accompany
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -24,33 +25,59 @@ import lombok.experimental.Accessors;
 public class OrderRecord implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    private String orderNo;
-    private Long userId;
-    private Long appointmentId;
-    private Long hospitalId;
-    private Integer orderStatus;
-    private Integer productPrice;
-    private Integer productQuantity;
-    private Integer totalAmount;
-    private Integer payAmount;
-    private Integer payStatus;
-    private LocalDateTime payExpireTime;
-    private LocalDateTime payTime;
-    private Integer refundStatus;
-    private LocalDateTime refundTime;
-    private String remark;
-    private String openId;
-    private String transactionId;
-    private String refundNo;
-    private Integer refundAmount;
-    private String refundId;
+
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
+    private String orderNo;
+
+    private Long userId;
+
+    private Long appointmentId;
+
+    private Long hospitalId;
+
+    private OrderStatusEnum orderStatus;
+
+    private Integer productPrice;
+
+    private Integer productQuantity;
+
+    private Integer totalAmount;
+
+    private Integer payAmount;
+
+    private PayStatusEnum payStatus;
+
+    private LocalDateTime payExpireTime;
+
+    private LocalDateTime payTime;
+
+    private RefundStatusEnum refundStatus;
+
+    private LocalDateTime refundTime;
+
+    private String remark;
+
+    private String openId;
+
+    private String transactionId;
+
+    private String refundNo;
+
+    private Integer refundAmount;
+
+    private String refundId;
+
+    private Long deptId;
+
     private LocalDateTime createTime;
-    private Integer deleted;
+
     private LocalDateTime updateTime;
+
+    private Integer deleted;
+
     private Integer expectedIncome;
-    private Integer takeStatus;
 
-
+    private OrderTakeStatusEnum takeStatus;
 }
