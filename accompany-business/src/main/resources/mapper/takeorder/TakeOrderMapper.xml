@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.accompany.business.takeorder.mapper.TakeOrderMapper">
+
+    <resultMap id="TakeOrderResult" type="com.accompany.business.takeorder.domain.entity.TakeOrder">
+        <id property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="accompanyingMedicalAttendantId" column="accompanying_medical_attendant_id"/>
+        <result property="expectedIncome" column="expected_income"/>
+        <result property="status" column="status"/>
+        <result property="startTime" column="startTime"/>
+        <result property="endTime" column="endTime"/>
+        <result property="activeOrder" column="active_order"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <select id="selectTakeOrderPage" resultMap="TakeOrderResult">
+        select t.id, t.order_id, t.accompanying_medical_attendant_id, t.expected_income,
+               t.status, t.startTime, t.endTime, t.active_order, t.dept_id,
+               t.create_time, t.update_time, t.deleted
+        from take_order t
+        where t.deleted = 0
+        <if test="orderIds != null and orderIds.size() > 0">
+            and t.order_id in
+            <foreach collection="orderIds" item="orderId" open="(" separator="," close=")">
+                #{orderId}
+            </foreach>
+        </if>
+        <if test="attendantIds != null and attendantIds.size() > 0">
+            and t.accompanying_medical_attendant_id in
+            <foreach collection="attendantIds" item="attendantId" open="(" separator="," close=")">
+                #{attendantId}
+            </foreach>
+        </if>
+        <if test="query.statusList != null and query.statusList.size() > 0">
+            and t.status in
+            <foreach collection="query.statusList" item="status" open="(" separator="," close=")">
+                #{status.code}
+            </foreach>
+        </if>
+        <if test="query.beginTime != null">
+            and t.update_time &gt;= #{query.beginTime}
+        </if>
+        <if test="query.endTime != null">
+            and t.update_time &lt; date_add(#{query.endTime}, interval 1 day)
+        </if>
+        ${query.params.dataScope}
+        order by t.update_time desc, t.id desc
+    </select>
+
+    <select id="selectTakeOrderById" resultMap="TakeOrderResult">
+        select t.id, t.order_id, t.accompanying_medical_attendant_id, t.expected_income,
+               t.status, t.startTime, t.endTime, t.active_order, t.dept_id,
+               t.create_time, t.update_time, t.deleted
+        from take_order t
+        where t.id = #{query.id}
+          and t.deleted = 0
+        ${query.params.dataScope}
+    </select>
+</mapper>

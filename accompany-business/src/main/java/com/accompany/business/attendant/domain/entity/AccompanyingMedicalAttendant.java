@@ -1,21 +1,21 @@
-package com.accompany.business.domain.entity;
+package com.accompany.business.attendant.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.accompany.business.attendant.domain.enums.AttendantStatusEnum;
+import com.accompany.business.attendant.domain.enums.CertificationStatusEnum;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * <p>
  * 陪诊师
- * </p>
  *
- * @author gn
- * @since 2026-08-16
+ * @author accompany
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -24,24 +24,51 @@ import lombok.experimental.Accessors;
 public class AccompanyingMedicalAttendant implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    private String avatar;
-    private String username;
-    private String account;
-    private String password;
-    private String openId;
-    private Integer sex;
-    private Integer age;
-    private String phone;
-    private String realName;
-    private String idCard;
-    private String serviceCityName;
-    private String experienceDesc;
+
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
+    private String avatar;
+
+    private String username;
+
+    private String account;
+
+    private String password;
+
+    private String openId;
+
+    private Integer sex;
+
+    private Integer age;
+
+    private String phone;
+
+    private String realName;
+
+    private String idCard;
+
+    private String experienceDesc;
+
+    private AttendantStatusEnum status;
+
+    private CertificationStatusEnum certificationStatus;
+
+    private Long homeCityId;
+
+    private Long homeDistrictId;
+
+    private String homeAddress;
+
+    private BigDecimal homeLongitude;
+
+    private BigDecimal homeLatitude;
+
+    private Long deptId;
+
     private LocalDateTime createTime;
-    private Integer deleted;
+
     private LocalDateTime updateTime;
-    private Integer status;
 
-
+    private Integer deleted;
 }
